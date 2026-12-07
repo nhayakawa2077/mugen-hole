@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>無限に掘る</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+body{margin:0;background:#15110d;color:#eee;font-family:-apple-system,"Hiragino Sans",sans-serif;display:flex;flex-direction:column;align-items:center}
+#wrap{width:100%;max-width:560px;padding:12px}
+#top{text-align:center}
+#depth{font-size:38px;font-weight:700;color:#ffd27a}
+#layer{font-size:14px;opacity:.8}
+#money{font-size:20px;margin-top:4px}
+#rate{font-size:12px;opacity:.6}
+#rock{margin:12px auto;width:100%;height:170px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:64px;cursor:pointer;transition:transform .05s;touch-action:manipulation}
+#rock:active{transform:scale(.97)}
+.shop{display:flex;justify-content:space-between;align-items:center;background:#241c15;border-radius:10px;padding:9px 12px;margin:6px 0}
+.shop button{background:#c98a2b;border:0;border-radius:8px;color:#fff;padding:8px 12px;font-size:14px;min-width:110px}
+.shop button:disabled{background:#4a3e30;color:#888}
+.nm{font-size:14px}.sub{font-size:11px;opacity:.65}
+#pw{width:100%;height:84px;background:#0e0b08;color:#9fe;border:1px solid #444;border-radius:8px;padding:8px;font-size:13px;word-break:break-all;user-select:text}
+.row{display:flex;gap:8px;margin-top:6px}
+.row button{flex:1;padding:10px;border:0;border-radius:8px;background:#355;color:#fff;font-size:14px}
+#msg{min-height:18px;font-size:12px;color:#fc8;margin-top:4px}
+h3{font-size:13px;margin:14px 0 4px;opacity:.7}
+</style></head><body><div id="wrap">
+<div id="top"><div id="depth">0 m</div><div id="layer"></div><div id="money"></div><div id="rate"></div></div>
+<div id="rock">⛏️</div>
+<div id="shops"></div>
+<div class="shop"><div><div class="nm" id="pname">転生</div><div class="sub" id="psub"></div></div><button id="pbtn">転生する</button></div>
+<h3>セーブパスワード(常に自動更新)</h3>
+<textarea id="pw" readonly></textarea>
+<div class="row"><button id="copy">コピー</button><button id="load">パスワードを読み込む</button></div>
+<div id="msg"></div>
+</div>
+<script>
+function fmt(n){
+ if(n<1e4)return (Math.round(n*10)/10).toLocaleString("ja-JP");
+ const u=["","万","億","兆","京","垓","秭","穣","溝","澗","正","載","極","恒河沙","阿僧祇","那由他","不可思議","無量大数"];
+ let i=0;while(n>=1e4&&i<u.length-1){n/=1e4;i++}
+ if(n>=1e4)return n.toExponential(2);
+ return (n<100?n.toFixed(2):n.toFixed(1))+u[i];
+}
+const LAYERS=[[0,"表土",'#6b4a2b',"🟫"],[50,"粘土層",'#7a5a3a',"🧱"],[300,"岩盤",'#555a60',"🪨"],[1500,"鉱脈",'#3d4a63',"⛏️"],[8000,"マグマ層",'#8a2f12',"🌋"],[50000,"水晶洞",'#3a5f7a',"💎"],[500000,"地核",'#a0561a',"🔥"],[1e7,"異界の岩",'#4b2f6b',"🌌"],[1e9,"星の内部",'#1f3b55',"⭐"],[1e12,"理の底",'#222',"♾️"]];
+const MINERS=[
+ ["小さな掘り手",15,0.5],["ドリル",120,4],["掘削ロボ",1100,30],["地底ワーム",12000,260],["重力ドリル",140000,2400],["時空掘削機",1.7e6,22000]];
+let S=newState();
+function newState(){return{d:0,m:0,h:0,c:[0,0,0,0,0,0],core:0,t:0}}
+function mult(){return 1+S.core*0.25}
+function handPow(){return (1+S.h)*Math.pow(1.0+0.02,S.h)*mult()}
+function handCost(){return Math.floor(10*Math.pow(1.18,S.h))}
+function minerCost(i){return Math.floor(MINERS[i][1]*Math.pow(1.15,S.c[i]))}
+function rate(){let r=0;for(let i=0;i<MINERS.length;i++)r+=S.c[i]*MINERS[i][2];return r*mult()}
+function hardness(){return 1+Math.pow(S.d,0.35)/6}
+function valuePer(){return 1+Math.pow(S.d,0.5)/4}
+function dig(m){const g=m/hardness();S.d+=g;S.m+=g*valuePer();S.t+=g}
+const rock=document.getElementById("rock");
+function tap(e){e&&e.preventDefault();dig(handPow());if(navigator.vibrate)navigator.vibrate(5);draw()}
+rock.addEventListener("pointerdown",tap);
+let hold=null;
+rock.addEventListener("pointerdown",()=>{hold=setTimeout(()=>{hold=setInterval(()=>tap(),90)},350)});
+["pointerup","pointerleave","pointercancel"].forEach(ev=>rock.addEventListener(ev,()=>{clearTimeout(hold);clearInterval(hold);hold=null}));
+const shops=document.getElementById("shops");
+function buildShops(){
+ shops.innerHTML="";
+ const mk=(id,nm,sub,fn)=>{const d=document.createElement("div");d.className="shop";d.innerHTML=`<div><div class="nm" id="n${id}"></div><div class="sub" id="s${id}"></div></div><button id="b${id}"></button>`;shops.appendChild(d);d.querySelector("button").onclick=fn};
+ mk("h","","",()=>{const c=handCost();if(S.m>=c){S.m-=c;S.h++;draw()}});
+ MINERS.forEach((m,i)=>mk(i,"","",()=>{const c=minerCost(i);if(S.m>=c){S.m-=c;S.c[i]++;draw()}}));
+}
+function draw(){
+ const L=[...LAYERS].reverse().find(l=>S.d>=l[0]);
+ document.getElementById("depth").textContent=fmt(S.d)+" m";
+ document.getElementById("layer").textContent="現在地:"+L[1]+(S.core?` / 転生ボーナス x${mult().toFixed(2)}`:"");
+ document.getElementById("money").textContent="💰 "+fmt(S.m);
+ document.getElementById("rate").textContent="自動掘り "+fmt(rate())+" /秒 ・ 硬さ "+fmt(hardness());
+ rock.style.background=L[2];rock.textContent=L[3];
+ document.getElementById("nh").textContent="ツルハシ強化 Lv."+S.h;
+ document.getElementById("sh").textContent="1タップ "+fmt(handPow())+" の掘削力";
+ const bh=document.getElementById("bh");bh.textContent="💰 "+fmt(handCost());bh.disabled=S.m<handCost();
+ MINERS.forEach((m,i)=>{
+  document.getElementById("n"+i).textContent=m[0]+" ×"+S.c[i];
+  document.getElementById("s"+i).textContent="+"+fmt(m[2]*mult())+" /秒";
+  const b=document.getElementById("b"+i),c=minerCost(i);b.textContent="💰 "+fmt(c);b.disabled=S.m<c;
+ });
+ const gain=Math.floor(S.d/1000);
+ document.getElementById("psub").textContent="1000m以上で解放。得られるコア "+gain+"（所持 "+S.core+"）。全て初期化、掘削力+25%/コア";
+ document.getElementById("pbtn").disabled=gain<1;
+ document.getElementById("pw").value=encode();
+}
+document.getElementById("pbtn").onclick=()=>{
+ const g=Math.floor(S.d/1000);if(g<1)return;
+ if(!confirm("転生します。コアを"+g+"個獲得し、他は初期化されます。"))return;
+ const core=S.core+g,t=S.t;S=newState();S.core=core;S.t=t;draw();msg("転生した。");
+};
+function chk(s){let h=7;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))%46656;return h.toString(36).padStart(3,"0")}
+function encode(){
+ const a=[Math.round(S.d*100)/100,Math.floor(S.m),S.h,...S.c,S.core,Math.round(S.t)];
+ const j=JSON.stringify(a);
+ const b=btoa(j).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+ const p=b+chk(b);
+ return "KD1-"+p.match(/.{1,5}/g).join(" ");
+}
+function decode(str){
+ str=str.trim();if(!str.startsWith("KD1-"))throw 0;
+ const p=str.slice(4).replace(/\s+/g,"");
+ const b=p.slice(0,-3);if(chk(b)!==p.slice(-3))throw 0;
+ let x=b.replace(/-/g,"+").replace(/_/g,"/");while(x.length%4)x+="=";
+ const a=JSON.parse(atob(x));
+ if(!Array.isArray(a)||a.length!==11||a.some(v=>typeof v!=="number"||!isFinite(v)||v<0))throw 0;
+ return{d:a[0],m:a[1],h:a[2],c:a.slice(3,9),core:a[9],t:a[10]};
+}
+function msg(t){const m=document.getElementById("msg");m.textContent=t;setTimeout(()=>{if(m.textContent===t)m.textContent=""},3500)}
+document.getElementById("copy").onclick=()=>{
+ const el=document.getElementById("pw");el.select();
+ (navigator.clipboard?navigator.clipboard.writeText(el.value):Promise.reject()).then(()=>msg("コピーした。"),()=>{document.execCommand("copy");msg("コピーした。")});
+};
+document.getElementById("load").onclick=()=>{
+ const s=prompt("パスワードを貼り付けて");if(!s)return;
+ try{S=decode(s);draw();msg("読み込み成功。")}catch(e){msg("パスワードが正しくない。")}
+};
+buildShops();
+let last=performance.now();
+setInterval(()=>{const n=performance.now(),dt=Math.min((n-last)/1000,5);last=n;const r=rate();if(r>0)dig(r*dt);draw()},200);
+draw();
+</script></body></html>
