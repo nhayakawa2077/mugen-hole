@@ -57,6 +57,9 @@ button.buy:disabled{background:#2a2a2d;color:#666}
 #pw{width:100%;height:96px;background:#050506;color:var(--lcd);border:1px solid var(--ln);padding:8px;font-size:12px;font-family:inherit;word-break:break-all;-webkit-user-select:text;user-select:text;border-radius:0}
 .pwbtn{display:flex;gap:8px;margin-top:6px}
 #msg{min-height:18px;font-size:12px;color:var(--ac);margin-top:6px}
+#cmdrow{display:flex;gap:6px;margin-top:6px}
+#cmd{flex:1;min-width:0;background:#050506;color:var(--lcd);border:1px solid var(--ln);padding:10px;font-family:inherit;font-size:16px;-webkit-user-select:text;user-select:text;border-radius:0}
+#run{padding:0 14px;border:1px solid var(--ln);background:#121214;color:var(--tx);font-family:inherit;font-size:12px;touch-action:manipulation}
 #flash{position:fixed;left:50%;top:12px;transform:translateX(-50%) translateY(-90px);background:var(--ac);color:#000;font-weight:700;padding:10px 16px;z-index:5;transition:transform .3s;max-width:90vw;font-size:13px;clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
 #flash.show{transform:translateX(-50%) translateY(0)}
 </style></head><body>
@@ -80,9 +83,10 @@ button.buy:disabled{background:#2a2a2d;color:#666}
 <div id='tabs'><button data-t='dig' class='on'>掘削</button><button data-t='up'>強化</button><button data-t='log'>記録</button><button data-t='sys'>深淵</button></div>
 <section id='t-dig' class='on'>
 <div id='padwrap'><div id='pad'><div class='core'>掘</div></div></div>
-<div class='ctl'><button id='lock'>AUTO-TAP: OFF</button></div>
+<div class='ctl'><button id='lock'>AUTO-TAP: OFF</button><button id='od' style='display:none'>OVERDRIVE</button></div>
 <div id='hint'></div>
 <div id='term'></div>
+<div id='cmdrow'><input id='cmd' placeholder='> help' autocomplete='off' autocapitalize='off' autocorrect='off' spellcheck='false'><button id='run'>実行</button></div>
 </section>
 <section id='t-up'>
 <div class='ctl'><button data-n='1' class='amt act'>x1</button><button data-n='10' class='amt'>x10</button><button data-n='MAX' class='amt'>MAX</button></div>
@@ -92,6 +96,7 @@ button.buy:disabled{background:#2a2a2d;color:#666}
 <section id='t-log'>
 <div class='panel'><div class='tag'>DEPTH LOG / 到達記録</div><div id='lms'></div></div>
 <div class='panel'><div class='tag'>ACHIEVEMENT / 実績 (1個ごとに全体+2%)</div><div id='achs'></div></div>
+<div class='panel'><div class='tag' id='sectag'></div><div id='secs'></div></div>
 <div class='panel'><div class='tag'>STATS</div><div id='stats' class='sub' style='line-height:1.7'></div></div>
 </section>
 <section id='t-sys'>
@@ -116,23 +121,29 @@ const LAYERS=[[0,'表土','TOPSOIL'],[50,'粘土層','CLAY'],[300,'岩盤','BEDR
 const LM=[[333,'東京タワーの高さ','最初の目盛り。人の作った高さを、下へ向かって超えていく。'],[8849,'エベレストの高さ','地上で最も高い場所を、逆さに掘り抜いた。'],[10900,'海溝の底','海の最深部。ここから先、光はない。'],[35000,'大陸地殻の底','岩の層が終わり、熱が始まる。'],[2.9e6,'マントルと核の境界','金属の海が、足元で脈打っている。'],[6.371e6,'地球の中心','惑星の底に着いた。それでも穴は終わらない。'],[3.844e8,'月までの距離','穴は星の外へ延びた。重力の向きは、もう関係ない。'],[1.496e11,'太陽までの距離','光でさえ八分かかる道を、掘って進む。'],[9.46e15,'1光年','建設者の痕跡が見え始める。'],[4e16,'最も近い恒星','珪素生物の都市が、壁の向こうに眠っている。'],[2.46e20,'銀河の中心','巨大な超構造体の、骨組みの一部に触れた。'],[2.4e22,'隣の銀河','層は途切れず、さらに下へ続く。'],[4.4e26,'観測可能な宇宙の端','数える意味はもうない。それでも掘る。'],[1e30,'ネットスフィアの底','端末の遺伝子が、誰かの問いを待っている。'],[1e40,'城の最下層','これ以降の記録は、存在しない。'],[1e60,'理の底','ここから先は、まだ誰も掘っていない。']];
 const MINERS=[['小さな掘り手','HAND-UNIT',15,0.5],['ドリル','DRILL',120,4],['掘削ロボ','ROBO',1100,30],['地底ワーム','WORM',12000,260],['重力ドリル','GRAVITY',1.4e5,2400],['時空掘削機','CHRONO',1.7e6,22000],['建設者','BUILDER',2.2e7,2e5],['珪素生物','SILICON',3e8,1.8e6],['セーフガード','SAFEGUARD',4.5e9,1.7e7],['ネット端末','NETSPHERE',7e10,1.6e8],['重力子放射線射出装置','G-BEAM',1.2e12,1.6e9],['都市超構造体','MEGASTRUCT',2e13,1.7e10]];
 const ACH=[['初掘り','taps>=1',()=>S.taps>=1],['百叩き','taps>=100',()=>S.taps>=100],['一万叩き','taps>=10000',()=>S.taps>=1e4],['10基稼働','units>=10',()=>units()>=10],['100基稼働','units>=100',()=>units()>=100],['1000m到達','best>=1000m',()=>S.best>=1e3],['地球の中心','best>=6.371e6m',()=>S.best>=6.371e6],['月まで','best>=3.844e8m',()=>S.best>=3.844e8],['初転生','rebirth>=1',()=>S.rb>=1],['転生10回','rebirth>=10',()=>S.rb>=10],['全種稼働','all units>0',()=>S.c.every(v=>v>0)],['改良10個','upgrades>=10',()=>upCount()>=10],['累計10億CR','total>=1e9',()=>S.tm>=1e9],['一日の作業','playtime>=24h',()=>S.pt>=86400],['銀河の中心','best>=2.46e20m',()=>S.best>=2.46e20],['ネットスフィアの底','best>=1e30m',()=>S.best>=1e30]];
-function newState(){return{d:0,m:0,h:0,c:[0,0,0,0,0,0,0,0,0,0,0,0],core:0,taps:0,best:0,rb:0,tm:0,pt:0,up:0,ach:0}}
+function newState(){return{d:0,m:0,h:0,c:[0,0,0,0,0,0,0,0,0,0,0,0],core:0,taps:0,best:0,rb:0,tm:0,pt:0,up:0,ach:0,sec:0,gate:0}}
 let S=newState();
 function bitOn(v,k){return Math.floor(v/Math.pow(2,k))%2===1}
 function has(k){return bitOn(S.up,k)}
 function hasA(k){return bitOn(S.ach,k)}
+const SEC=[['ROOT','権限を上げて掘れ','タップ掘削力 x2'],['THE GATE','名を呼べ。ただし地球の底を越えてから','隠しユニット「門」解放'],['SILENCE','十分間、何もするな','全体 x1.25'],['NIGHT SHIFT','夜更けに五分、作業せよ','CR獲得 x1.3'],['SHOCK','時計の文字を叩け','タップ掘削力 x1.5'],['FRENZY','狂ったように叩け','OVERDRIVE 解放'],['SAFEGUARD','禁断のコマンドを打て','全体 x1.1'],['GENE','端末の中身を覗け','全体 x1.15'],['ZERO','指を離すな。一分','全体 x1.1'],['ARCHIVE','全ての秘密を集めよ','全体 x2']];
+function secHas(k){return bitOn(S.sec,k)}
+function secCount(){let n=0;for(let k=0;k<SEC.length;k++)if(secHas(k))n++;return n}
+function secMult(){return (secHas(2)?1.25:1)*(secHas(6)?1.1:1)*(secHas(7)?1.15:1)*(secHas(8)?1.1:1)*(secHas(9)?2:1)}
+let od=0,odCd=0;
+function unlockSec(k){if(secHas(k))return false;S.sec+=Math.pow(2,k);log('SECRET UNLOCKED: '+SEC[k][0]+' - '+SEC[k][2]);flash('秘密: '+SEC[k][0]);return true}
 function units(){let n=0;for(let i=0;i<S.c.length;i++)n+=S.c[i];return n}
 function upCount(){let n=0;for(let k=0;k<36;k++)if(has(k))n++;return n}
 function achCount(){let n=0;for(let k=0;k<ACH.length;k++)if(hasA(k))n++;return n}
-function gm(){let g=0;for(let k=0;k<8;k++)if(has(24+k))g++;return Math.pow(1.5,g)*(1+0.02*achCount())*(1+0.1*S.core)}
+function gm(){let g=0;for(let k=0;k<8;k++)if(has(24+k))g++;return Math.pow(1.5,g)*(1+0.02*achCount())*(1+0.1*S.core)*secMult()}
 function um(i){return (has(2*i)?2:1)*(has(2*i+1)?3:1)}
 function hm(){let n=0;for(let k=0;k<4;k++)if(has(32+k))n++;return Math.pow(2,n)}
-function handPow(){return (1+S.h)*Math.pow(1.02,S.h)*hm()*gm()}
-function rate(){let r=0;for(let i=0;i<MINERS.length;i++)r+=S.c[i]*MINERS[i][3]*um(i);return r*gm()}
+function handPow(){return (1+S.h)*Math.pow(1.02,S.h)*hm()*gm()*(secHas(0)?2:1)*(secHas(4)?1.5:1)*(od>0?5:1)}
+function rate(){let r=0;for(let i=0;i<MINERS.length;i++)r+=S.c[i]*MINERS[i][3]*um(i);r+=S.gate*4e11;return r*gm()*(od>0?2:1)}
 function hardness(){return 1+Math.pow(S.d,0.62)/5}
 function valuePer(){return 1+Math.pow(S.d,0.3)/3}
 function speed(){return rate()/hardness()}
-function dig(p){const g=p/hardness();S.d+=g;const v=g*valuePer();S.m+=v;S.tm+=v;if(S.d>S.best)S.best=S.d}
+function dig(p){const g=p/hardness();S.d+=g;const v=g*valuePer()*(secHas(3)?1.3:1);S.m+=v;S.tm+=v;if(S.d>S.best)S.best=S.d}
 function layerIndex(){let k=0;LAYERS.forEach((l,i)=>{if(S.d>=l[0])k=i});return k}
 function lmIndex(){let k=0;while(k<LM.length&&S.best>=LM[k][0])k++;return k}
 function bulk(b,r,o,n){return Math.floor(b*Math.pow(r,o)*(Math.pow(r,n)-1)/(r-1))}
@@ -153,6 +164,8 @@ function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=
 function mkUnit(id,tag,fn){const d=el('div','unit');d.id='u'+id;const l=el('div');l.appendChild(el('div','tag',tag));const n=el('div','nm');n.id='n'+id;const s=el('div','sub');s.id='s'+id;l.appendChild(n);l.appendChild(s);const b=el('button','buy');b.id='b'+id;b.onclick=fn;d.appendChild(l);d.appendChild(b);$('units').appendChild(d)}
 function buyHand(){const p=plan(10,1.18,S.h);if(S.m>=p.cost){S.m-=p.cost;S.h+=p.n;draw()}}
 function buyUnit(i){const p=plan(MINERS[i][2],1.15,S.c[i]);if(S.m>=p.cost){S.m-=p.cost;S.c[i]+=p.n;if(S.c[i]===p.n)log('UNIT ONLINE: '+MINERS[i][1]);draw()}}
+function buyGate(){const p=plan(5e14,1.2,S.gate);if(S.m>=p.cost){S.m-=p.cost;S.gate+=p.n;draw()}}
+function ensureGate(){if(secHas(1)&&!$('uG'))mkUnit('G','UNIT-X / HIDDEN',buyGate)}
 function buyUp(u){if(!has(u.id)&&u.req()&&S.m>=u.cost){S.m-=u.cost;S.up+=Math.pow(2,u.id);log('UPGRADE: '+u.name+' '+u.desc);draw()}}
 mkUnit('h','PICKAXE / 手動',buyHand);
 MINERS.forEach((m,i)=>mkUnit(i,'UNIT-'+String(i+1).padStart(2,'0')+' / '+m[1],()=>buyUnit(i)));
@@ -179,6 +192,8 @@ function draw(){
  $('sh').textContent='1タップ '+fmt(handPow())+' / 硬さ '+fmt(hardness());
  const bh=$('bh');bh.textContent='CR '+fmt(hp.cost);bh.disabled=S.m<hp.cost;
  MINERS.forEach((m,i)=>{const p=plan(m[2],1.15,S.c[i]);$('n'+i).textContent=m[0]+' x'+S.c[i]+(buyN===1?'':' (+'+p.n+')');$('s'+i).textContent='+'+fmt(m[3]*um(i)*gm())+' /s 1基あたり';const b=$('b'+i);b.textContent='CR '+fmt(p.cost);b.disabled=S.m<p.cost});
+ if($('uG')){const p=plan(5e14,1.2,S.gate);$('nG').textContent='門 THE GATE x'+S.gate+(buyN===1?'':' (+'+p.n+')');$('sG').textContent='+'+fmt(4e11*gm())+' /s 1基あたり';$('bG').textContent='CR '+fmt(p.cost);$('bG').disabled=S.m<p.cost}
+ const odb=$('od');odb.style.display=secHas(5)?'block':'none';if(secHas(5)){odb.textContent=od>0?'OVERDRIVE '+Math.ceil(od)+'s':odCd>0?'COOLDOWN '+Math.ceil(odCd)+'s':'OVERDRIVE READY';odb.classList.toggle('act',od>0)}
  UPS.forEach(u=>{const b=$('bx'+u.id);if(b)b.disabled=S.m<u.cost});
  const gain=Math.floor(Math.pow(S.d/1000,0.5));
  $('psub').textContent='1000m以上で解放。獲得コア '+gain+' (所持 '+S.core+' / 全体+'+(S.core*10)+'%)。転生回数 '+S.rb+'。ユニット・改良・深度が初期化される。記録と実績は残る。';
@@ -192,33 +207,58 @@ function drawSlow(){
  const ids=['uh'].concat(MINERS.map((m,i)=>'u'+i)).concat(UPS.map(u=>'ux'+u.id));
  ids.forEach(id=>{const e=$(id);if(e)e.classList.remove('rec')});
  if(REC){const e=REC==='h'?$('uh'):REC[0]==='u'?$('u'+REC.slice(1)):$('ux'+REC.slice(1));if(e)e.classList.add('rec')}
+ ensureGate();
  buildUps();
  $('term').textContent=LOG.slice(-8).map(s=>'> '+s).join(String.fromCharCode(10));
  if(curTab==='log'){
   $('lms').innerHTML='';LM.forEach((l,i)=>{const d=el('div','lm'+(S.best>=l[0]?'':' off'));d.textContent=S.best>=l[0]?l[1]+' ('+fmt(l[0])+' m) - '+l[2]:'??? ('+fmt(l[0])+' m)';$('lms').appendChild(d)});
   $('achs').innerHTML='';ACH.forEach((a,i)=>{const d=el('div','lm'+(hasA(i)?'':' off'));d.textContent=(hasA(i)?'[済] ':'[ ] ')+a[0]+' : '+a[1];$('achs').appendChild(d)});
+  $('sectag').textContent='SECRET / 隠し要素 ('+secCount()+'/'+SEC.length+')';$('secs').innerHTML='';SEC.forEach((s,i)=>{const d=el('div','lm'+(secHas(i)?'':' off'));d.textContent=secHas(i)?'[解] '+s[0]+' : '+s[2]:'??? : '+s[1];$('secs').appendChild(d)});
   $('stats').textContent='最深到達 '+fmt(S.best)+' m / 累計CR '+fmt(S.tm)+' / タップ '+S.taps.toLocaleString('ja-JP')+' 回 / 稼働 '+clock()+' / 実績 '+achCount()+'/'+ACH.length;
  }
 }
 let curTab='dig';
 document.querySelectorAll('#tabs button').forEach(b=>{b.onclick=()=>{curTab=b.dataset.t;document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id==='t-'+curTab));drawSlow()}});
 document.querySelectorAll('.amt').forEach(b=>{b.onclick=()=>{buyN=b.dataset.n==='MAX'?'MAX':+b.dataset.n;document.querySelectorAll('.amt').forEach(x=>x.classList.toggle('act',x===b));draw()}});
-$('pbtn').onclick=()=>{const g=Math.floor(Math.pow(S.d/1000,0.5));if(g<1)return;if(!confirm('転生します。コアを'+g+'個獲得。ユニット・改良・深度は初期化されます。'))return;const keep={core:S.core+g,taps:S.taps,best:S.best,rb:S.rb+1,tm:S.tm,pt:S.pt,ach:S.ach};S=newState();Object.assign(S,keep);log('REBIRTH #'+S.rb+' : CORE +'+g);flash('REBIRTH #'+S.rb);draw();drawSlow()};
+$('pbtn').onclick=()=>{const g=Math.floor(Math.pow(S.d/1000,0.5));if(g<1)return;if(!confirm('転生します。コアを'+g+'個獲得。ユニット・改良・深度は初期化されます。'))return;const keep={core:S.core+g,taps:S.taps,best:S.best,rb:S.rb+1,tm:S.tm,pt:S.pt,ach:S.ach,sec:S.sec};S=newState();Object.assign(S,keep);log('REBIRTH #'+S.rb+' : CORE +'+g);flash('REBIRTH #'+S.rb);draw();drawSlow()};
 function chk(s){let h=7;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))%46656;return h.toString(36).padStart(3,'0')}
-function encode(){const a=[Math.round(S.d*100)/100,Math.floor(S.m),S.h,...S.c,S.core,S.taps,S.best,S.rb,Math.floor(S.tm),Math.floor(S.pt),S.up,S.ach];const b=btoa(JSON.stringify(a)).split('+').join('-').split('/').join('_').split('=').join('');const p=b+chk(b);const g=[];for(let i=0;i<p.length;i+=5)g.push(p.slice(i,i+5));return 'KD2-'+g.join(' ')}
-function decode(str){str=str.trim();const v=str.slice(0,4);if(v!=='KD2-'&&v!=='KD1-')throw 0;const p=[...str.slice(4)].filter(c=>c.trim()).join('');const b=p.slice(0,-3);if(chk(b)!==p.slice(-3))throw 0;let x=b.split('-').join('+').split('_').join('/');while(x.length%4)x+='=';const a=JSON.parse(atob(x));if(!Array.isArray(a)||a.some(q=>typeof q!=='number'||!isFinite(q)||q<0))throw 0;const s=newState();if(v==='KD1-'){if(a.length!==11)throw 0;s.d=a[0];s.m=a[1];s.h=a[2];for(let i=0;i<6;i++)s.c[i]=a[3+i];s.core=a[9];s.best=a[0]}else{if(a.length!==23)throw 0;s.d=a[0];s.m=a[1];s.h=a[2];for(let i=0;i<12;i++)s.c[i]=a[3+i];s.core=a[15];s.taps=a[16];s.best=a[17];s.rb=a[18];s.tm=a[19];s.pt=a[20];s.up=a[21];s.ach=a[22]}return s}
+function encode(){const a=[Math.round(S.d*100)/100,Math.floor(S.m),S.h,...S.c,S.core,S.taps,S.best,S.rb,Math.floor(S.tm),Math.floor(S.pt),S.up,S.ach,S.sec,S.gate];const b=btoa(JSON.stringify(a)).split('+').join('-').split('/').join('_').split('=').join('');const p=b+chk(b);const g=[];for(let i=0;i<p.length;i+=5)g.push(p.slice(i,i+5));return 'KD3-'+g.join(' ')}
+function decode(str){str=str.trim();const v=str.slice(0,4);if(v!=='KD3-'&&v!=='KD2-'&&v!=='KD1-')throw 0;const p=[...str.slice(4)].filter(c=>c.trim()).join('');const b=p.slice(0,-3);if(chk(b)!==p.slice(-3))throw 0;let x=b.split('-').join('+').split('_').join('/');while(x.length%4)x+='=';const a=JSON.parse(atob(x));if(!Array.isArray(a)||a.some(q=>typeof q!=='number'||!isFinite(q)||q<0))throw 0;const s=newState();if(v==='KD1-'){if(a.length!==11)throw 0;s.d=a[0];s.m=a[1];s.h=a[2];for(let i=0;i<6;i++)s.c[i]=a[3+i];s.core=a[9];s.best=a[0]}else{if(a.length!==23&&a.length!==25)throw 0;s.d=a[0];s.m=a[1];s.h=a[2];for(let i=0;i<12;i++)s.c[i]=a[3+i];s.core=a[15];s.taps=a[16];s.best=a[17];s.rb=a[18];s.tm=a[19];s.pt=a[20];s.up=a[21];s.ach=a[22];if(a.length===25){s.sec=a[23];s.gate=a[24]}}return s}
 function msg(t){const m=$('msg');m.textContent=t;setTimeout(()=>{if(m.textContent===t)m.textContent=''},3500)}
 $('copy').onclick=()=>{const e=$('pw');e.select();e.setSelectionRange(0,99999);(navigator.clipboard?navigator.clipboard.writeText(e.value):Promise.reject()).then(()=>msg('コピーした。'),()=>{document.execCommand('copy');msg('コピーした。')})};
-$('load').onclick=()=>{const s=prompt('パスワードを貼り付けて');if(!s)return;try{S=decode(s);lmSeen=lmIndex();upSig='';log('LOAD OK');draw();drawSlow();msg('読み込み成功。')}catch(e){msg('パスワードが正しくない。')}};
+$('load').onclick=()=>{const s=prompt('パスワードを貼り付けて');if(!s)return;try{S=decode(s);lmSeen=lmIndex();upSig='';ensureGate();log('LOAD OK');draw();drawSlow();msg('読み込み成功。')}catch(e){msg('パスワードが正しくない。')}};
+function runCmd(raw){
+ const s=raw.trim();if(!s)return;log('$ '+s);
+ const a=s.split(' ').filter(x=>x),c=a[0].toLowerCase();
+ if(s==='sudo dig'){if(unlockSec(0)){log('ROOT GRANTED. 権限が書き換わった。')}else log('すでに ROOT だ。')}
+ else if(s==='blame'){if(S.best>=6.371e6){if(unlockSec(1)){log('門が開いた。強化タブに UNIT-X が現れる。');ensureGate()}else log('門は、すでに開いている。')}else log('ACCESS DENIED: 深度が足りない。地球の底を越えよ。')}
+ else if(s==='rm -rf /'){if(unlockSec(6)){log('DELETING /...');log('SAFEGUARD: 排除対象を確認。');log('ABORTED. 守護者は、お前を認識した。')}else log('SAFEGUARD: 二度目は、ない。')}
+ else if(s==='archive'){if(secHas(9)){log('ARCHIVE: この穴は、誰かが掘りかけた問いの続きだ。');log('ARCHIVE: 底はない。だから、お前は掘り続ける。')}else log('NOT FOUND')}
+ else if(c==='help'){log('COMMANDS: help / status / ls / cat <file> / clear');log('他にも、隠されたコマンドがあるらしい。')}
+ else if(c==='status'){log('DEPTH '+fmt(S.d)+' m / BEST '+fmt(S.best)+' m / SECRET '+secCount()+'/'+SEC.length)}
+ else if(c==='ls'){log('readme.txt  gene.dat  .safeguard')}
+ else if(c==='cat'&&a[1]==='readme.txt'){log('穴は、終わらない。数字は、増え続ける。');log('作業は、お前のものだ。')}
+ else if(c==='cat'&&a[1]==='gene.dat'){if(secCount()>=3){if(unlockSec(7))log('遺伝子の断片を読み取った。');else log('すでに読み取り済み。')}else log('ENCRYPTED: 秘密を3つ集めよ。')}
+ else if(c==='cat'&&a[1]==='.safeguard'){log('PERMISSION DENIED。ただし、禁断のコマンドは存在する。')}
+ else if(c==='clear'){LOG.length=0}
+ else log('command not found: '+c);
+ drawSlow();draw();
+}
+$('cmd').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();runCmd($('cmd').value);$('cmd').value=''}});
+$('run').onclick=()=>{runCmd($('cmd').value);$('cmd').value=''};
+$('od').onclick=()=>{if(secHas(5)&&od<=0&&odCd<=0){od=30;odCd=330;log('OVERDRIVE: 30秒間、掘削力x5 / 自動x2');draw()}};
+let tapTimes=[],shockT=[],lastAct=0,nightT=0,downT=0;
+document.addEventListener('pointerdown',()=>{lastAct=performance.now()},true);
+$('wtop').querySelector('span').addEventListener('click',()=>{const n=performance.now();shockT.push(n);while(shockT.length&&n-shockT[0]>4000)shockT.shift();if(shockT.length>=7){shockT=[];unlockSec(4)}});
 let down=false,lock=false,rep=0,pulse=0,lmSeen=0,scroll=0;
 function digOnce(){dig(handPow());S.taps++;pulse=1}
 const pad=$('pad');
-pad.addEventListener('pointerdown',e=>{e.preventDefault();try{pad.setPointerCapture(e.pointerId)}catch(x){}down=true;pad.classList.add('on');digOnce();rep=-0.25});
-function release(){down=false;pad.classList.remove('on')}
+pad.addEventListener('pointerdown',e=>{e.preventDefault();try{pad.setPointerCapture(e.pointerId)}catch(x){}down=true;pad.classList.add('on');digOnce();rep=-0.25;const nw=performance.now();tapTimes.push(nw);while(tapTimes.length&&nw-tapTimes[0]>10000)tapTimes.shift();if(tapTimes.length>=70){tapTimes=[];unlockSec(5)}});
+function release(){down=false;downT=0;pad.classList.remove('on')}
 ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>pad.addEventListener(ev,release));
 pad.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
 pad.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
-document.addEventListener('contextmenu',e=>{if(e.target.id!=='pw')e.preventDefault()});
+document.addEventListener('contextmenu',e=>{if(e.target.id!=='pw'&&e.target.id!=='cmd')e.preventDefault()});
 ['gesturestart','gesturechange','dblclick'].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault()));
 document.addEventListener('visibilitychange',()=>{if(document.hidden)release()});
 $('lock').onclick=()=>{lock=!lock;$('lock').textContent='AUTO-TAP: '+(lock?'ON':'OFF');$('lock').classList.toggle('act',lock)};
@@ -231,7 +271,8 @@ fn hash(p:vec2f)->f32{return fract(sin(dot(p,vec2f(127.1,311.7)))*43758.5453);}
 fn ring(r:f32,R:f32,w:f32)->f32{return 1.0-smoothstep(0.0,w,abs(r-R));}
 @fragment fn fs(@builtin(position) pos:vec4f)->@location(0) vec4f{
  let res=vec2f(u.rx,u.ry);
- let q=(pos.xy-0.5*res)/min(res.x,res.y);
+ let gl=step(0.965,hash(vec2f(floor(pos.y*0.5),floor(u.t*6.0))))*u.b/10.0;
+ let q=(pos.xy-0.5*res)/min(res.x,res.y)+vec2f(gl*0.06,0.0);
  let ca=cos(u.t*0.03);let sa=sin(u.t*0.03);
  let p=vec2f(ca*q.x-sa*q.y,sa*q.x+ca*q.y);
  let a=abs(p.x);let b=abs(p.y);
@@ -276,7 +317,7 @@ async function initGPU(){
  const size=()=>{cv.width=Math.max(2,Math.floor(innerWidth*0.4));cv.height=Math.max(2,Math.floor(innerHeight*0.4))};
  size();addEventListener('resize',size);
  dev.lost.then(()=>{gpu=null;document.body.classList.add('nogpu');$('chip').textContent='GPU:CSS'});
- gpu=(t,d,p,a)=>{dev.queue.writeBuffer(ub,0,new Float32Array([cv.width,cv.height,t,d,p,a,0,0]));const enc=dev.createCommandEncoder();const pass=enc.beginRenderPass({colorAttachments:[{view:ctx.getCurrentTexture().createView(),clearValue:{r:0,g:0,b:0,a:1},loadOp:'clear',storeOp:'store'}]});pass.setPipeline(pipe);pass.setBindGroup(0,bg);pass.draw(3);pass.end();dev.queue.submit([enc.finish()])};
+ gpu=(t,d,p,a,b)=>{dev.queue.writeBuffer(ub,0,new Float32Array([cv.width,cv.height,t,d,p,a,b,0]));const enc=dev.createCommandEncoder();const pass=enc.beginRenderPass({colorAttachments:[{view:ctx.getCurrentTexture().createView(),clearValue:{r:0,g:0,b:0,a:1},loadOp:'clear',storeOp:'store'}]});pass.setPipeline(pipe);pass.setBindGroup(0,bg);pass.draw(3);pass.end();dev.queue.submit([enc.finish()])};
  $('chip').textContent='GPU:WEBGPU';
  }catch(e){gpu=null;document.body.classList.add('nogpu');$('chip').textContent='GPU:CSS'}
 }
@@ -284,20 +325,25 @@ let last=0,uiT=0,slowT=0,achT=0;
 function tick(now){
  const dt=Math.min((now-last)/1000,5);last=now;
  S.pt+=dt;
+ if(od>0)od-=dt;if(odCd>0)odCd-=dt;
+ if(down){downT+=dt;if(downT>=60)unlockSec(8)}
+ if(!document.hidden&&lastAct>0&&performance.now()-lastAct>600000&&rate()>0)unlockSec(2);
+ if(new Date().getHours()<4){nightT+=dt;if(nightT>=300)unlockSec(3)}
  const r=rate();if(r>0)dig(r*dt);
  if(down||lock){rep+=dt;while(rep>=0.1){rep-=0.1;digOnce()}}
  pulse=Math.max(0,pulse-dt*2.5);
  scroll+=dt*(0.25+Math.min(2.5,Math.log10(1+speed())*0.25)+pulse*0.8);
  const k=lmIndex();
  if(k>lmSeen){for(let j=lmSeen;j<k;j++){log('REACHED: '+LM[j][1]+' - '+LM[j][2]);flash('到達: '+LM[j][1])}lmSeen=k}
- achT+=dt;if(achT>1){achT=0;ACH.forEach((a,i)=>{if(!hasA(i)&&a[2]()){S.ach+=Math.pow(2,i);log('ACHIEVEMENT: '+a[0]);flash('実績: '+a[0])}})}
+ achT+=dt;if(achT>1){achT=0;if(!secHas(9)){let n=0;for(let k=0;k<9;k++)if(secHas(k))n++;if(n===9)unlockSec(9)}ACH.forEach((a,i)=>{if(!hasA(i)&&a[2]()){S.ach+=Math.pow(2,i);log('ACHIEVEMENT: '+a[0]);flash('実績: '+a[0])}})}
  uiT+=dt;if(uiT>0.12){uiT=0;draw()}
  slowT+=dt;if(slowT>0.5){slowT=0;drawSlow()}
- if(gpu){try{gpu(now/1000,scroll,pulse,layerIndex())}catch(e){gpu=null;document.body.classList.add('nogpu');$('chip').textContent='GPU:CSS'}}
+ if(gpu){try{gpu(now/1000,scroll,pulse,layerIndex(),secCount())}catch(e){gpu=null;document.body.classList.add('nogpu');$('chip').textContent='GPU:CSS'}}
  requestAnimationFrame(tick);
 }
-log('BOOT: MUGEN-HOLE v3');
+log('BOOT: MUGEN-HOLE v4');
 log('岩盤の円をタップして掘削開始。長押しで連打。');
+log('下の端末に help と打てる。');
 log('CRで「強化」タブのユニットを買うと、自動で掘り進む。');
 draw();drawSlow();
 initGPU().then(()=>{last=performance.now();requestAnimationFrame(tick)});
