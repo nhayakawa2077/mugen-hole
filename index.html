@@ -8,7 +8,7 @@
 :root{--bg:#08080a;--ln:#3a3a3f;--tx:#d8d6cf;--dim:#7d7b76;--ac:#ff4a1c;--lcd:#c8d6a0}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 html,body{margin:0;min-height:100%;background-color:var(--bg);color:var(--tx);font-family:'SF Mono',Menlo,Consolas,'Hiragino Kaku Gothic ProN',monospace;overscroll-behavior:none}
-#gpu{position:fixed;left:0;top:0;width:100%;height:100%;z-index:0;display:block;pointer-events:none}
+#gpu{position:fixed;left:0;top:0;width:100%;height:100%;z-index:0;display:block;pointer-events:none;image-rendering:pixelated}
 body.nogpu{background-image:radial-gradient(circle at 50% 30%,#1a1a1d,#050506 70%),repeating-linear-gradient(115deg,#0000 0 6px,#ffffff08 6px 7px)}
 body.nogpu #gpu{display:none}
 #app{position:relative;z-index:1;max-width:560px;margin:0 auto;padding:max(10px,env(safe-area-inset-top)) 12px max(28px,env(safe-area-inset-bottom))}
@@ -17,49 +17,87 @@ body.nogpu #gpu{display:none}
 #wtop{display:flex;justify-content:space-between;font-size:10px;letter-spacing:.2em;color:var(--ac);font-weight:700}
 #lcd{margin-top:6px;background:#0d120a;border:2px solid #222;border-radius:4px;padding:6px 10px;color:var(--lcd);text-shadow:0 0 6px #9fb86a66}
 #depthrow{display:flex;align-items:baseline;gap:6px}
-#depth{font-size:42px;font-weight:700;letter-spacing:.03em;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden}
+#depth{font-size:40px;font-weight:700;letter-spacing:.03em;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden}
 #dunit{font-size:16px}
-#strata{font-size:12px;letter-spacing:.12em}
-#sub2{display:flex;justify-content:space-between;font-size:12px;margin-top:4px;opacity:.85}
-.hatch{height:8px;background:repeating-linear-gradient(135deg,var(--tx) 0 1px,#0000 1px 5px);opacity:.3;margin:8px 0}
-#padwrap{display:flex;justify-content:center;margin:14px 0}
-#pad{width:min(70vw,290px);aspect-ratio:1;border-radius:50%;position:relative;touch-action:none;cursor:pointer;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,#1c1c1f 0 36%,#09090b 37% 100%);border:2px solid var(--ln);box-shadow:0 0 40px #000c,inset 0 0 30px #000}
+#strata{font-size:12px;letter-spacing:.1em}
+#sub2{display:flex;justify-content:space-between;font-size:12px;margin-top:4px;opacity:.9}
+.panel{background:#0b0b0de0;border:1px solid var(--ln);clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px));padding:12px 14px;margin:10px 0}
+#gname{font-size:15px;margin-top:4px}
+#gbar{height:8px;background:#1a1a1d;border:1px solid var(--ln);margin:8px 0}
+#gfill{height:100%;width:0;background:repeating-linear-gradient(90deg,var(--ac) 0 6px,#ff4a1c99 6px 8px)}
+#gsub{display:flex;justify-content:space-between;font-size:11px;color:var(--dim)}
+#tabs{display:flex;gap:4px;margin:10px 0}
+#tabs button{flex:1;padding:10px 0;border:1px solid var(--ln);background:#0b0b0d;color:var(--dim);font-family:inherit;font-size:13px;letter-spacing:.1em;touch-action:manipulation}
+#tabs button.on{background:var(--ac);color:#000;border-color:var(--ac);font-weight:700}
+section{display:none}
+section.on{display:block}
+#padwrap{display:flex;justify-content:center;margin:10px 0}
+#pad{width:min(66vw,280px);aspect-ratio:1;border-radius:50%;position:relative;touch-action:none;cursor:pointer;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,#1c1c1f 0 36%,#09090bd0 37% 100%);border:2px solid var(--ln);box-shadow:0 0 40px #000c,inset 0 0 30px #000}
 #pad svg{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;color:var(--tx)}
-#pad .core{font-size:60px;color:var(--ac);text-shadow:0 0 18px #ff4a1c88;pointer-events:none}
+#pad .core{font-size:58px;color:var(--ac);text-shadow:0 0 18px #ff4a1c88;pointer-events:none}
 #pad.on{transform:scale(.97);border-color:var(--ac)}
 @keyframes spin{to{transform:rotate(360deg)}}
 .sp1{transform-origin:100px 100px;animation:spin 50s linear infinite}
 .sp2{transform-origin:100px 100px;animation:spin 30s linear infinite reverse}
-.panel{background:#0b0b0de0;border:1px solid var(--ln);clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px));padding:12px 14px;margin:10px 0}
-.ctl{display:flex;gap:8px}
-.ctl button,.pwbtn button{flex:1;padding:11px;border:1px solid var(--ln);background:#121214;color:var(--tx);font-family:inherit;font-size:12px;letter-spacing:.1em;touch-action:manipulation}
+.ctl{display:flex;gap:6px;margin:6px 0}
+.ctl button,.pwbtn button{flex:1;padding:11px 4px;border:1px solid var(--ln);background:#121214;color:var(--tx);font-family:inherit;font-size:12px;letter-spacing:.06em;touch-action:manipulation}
 .ctl button.act{background:var(--ac);color:#000;border-color:var(--ac);font-weight:700}
-.unit{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;border-top:1px solid var(--ln);padding:9px 0}
+#hint{font-size:12px;color:var(--ac);margin:6px 0;min-height:18px}
+#term{font-size:11px;line-height:1.55;color:var(--lcd);background:#050506e8;border:1px solid var(--ln);padding:8px;min-height:130px;white-space:pre-wrap;word-break:break-all}
+.unit{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;border-top:1px solid var(--ln);padding:9px 4px}
 .unit:first-child{border-top:0}
-.nm{font-size:14px;margin-top:2px}.sub{font-size:11px;color:var(--dim);margin-top:2px}
+.unit.rec{outline:1px solid var(--ac);outline-offset:-1px}
+.nm{font-size:14px;margin-top:2px}
+.sub{font-size:11px;color:var(--dim);margin-top:2px}
 button.buy{background:var(--ac);color:#000;font-weight:700;border:0;padding:11px 12px;min-width:118px;font-family:inherit;font-size:13px;touch-action:manipulation;clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
 button.buy:disabled{background:#2a2a2d;color:#666}
-#pw{width:100%;height:80px;background:#050506;color:var(--lcd);border:1px solid var(--ln);padding:8px;font-size:12px;font-family:inherit;word-break:break-all;-webkit-user-select:text;user-select:text;border-radius:0}
+.lm{border-top:1px solid var(--ln);padding:8px 0;font-size:12px;line-height:1.5}
+.lm.off{opacity:.4}
+.lm b{color:var(--ac)}
+#pw{width:100%;height:96px;background:#050506;color:var(--lcd);border:1px solid var(--ln);padding:8px;font-size:12px;font-family:inherit;word-break:break-all;-webkit-user-select:text;user-select:text;border-radius:0}
 .pwbtn{display:flex;gap:8px;margin-top:6px}
 #msg{min-height:18px;font-size:12px;color:var(--ac);margin-top:6px}
+#flash{position:fixed;left:50%;top:12px;transform:translateX(-50%) translateY(-90px);background:var(--ac);color:#000;font-weight:700;padding:10px 16px;z-index:5;transition:transform .3s;max-width:90vw;font-size:13px;clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
+#flash.show{transform:translateX(-50%) translateY(0)}
 </style></head><body>
 <canvas id='gpu'></canvas>
+<div id='flash'></div>
 <div id='app'>
 <div id='watch'>
-<div id='wtop'><span>SHOCK RESISTANT</span><span id='chip'>GPU:--</span></div>
+<div id='wtop'><span>SHOCK RESISTANT / MUGEN-HOLE</span><span id='chip'>GPU:--</span></div>
 <div id='lcd'>
 <div id='depthrow'><div id='depth'>0</div><div id='dunit'>m</div></div>
 <div id='strata'></div>
-<div id='sub2'><span id='money'></span><span id='rate'></span></div>
+<div id='sub2'><span id='money'></span><span id='speed'></span></div>
 </div>
 </div>
-<div class='hatch'></div>
+<div class='panel'>
+<div class='tag'>NEXT TARGET / 次の目標</div>
+<div id='gname'></div>
+<div id='gbar'><div id='gfill'></div></div>
+<div id='gsub'><span id='grem'></span><span id='geta'></span></div>
+</div>
+<div id='tabs'><button data-t='dig' class='on'>掘削</button><button data-t='up'>強化</button><button data-t='log'>記録</button><button data-t='sys'>深淵</button></div>
+<section id='t-dig' class='on'>
 <div id='padwrap'><div id='pad'><div class='core'>掘</div></div></div>
 <div class='ctl'><button id='lock'>AUTO-TAP: OFF</button></div>
+<div id='hint'></div>
+<div id='term'></div>
+</section>
+<section id='t-up'>
+<div class='ctl'><button data-n='1' class='amt act'>x1</button><button data-n='10' class='amt'>x10</button><button data-n='MAX' class='amt'>MAX</button></div>
 <div class='panel' id='units'></div>
+<div class='panel'><div class='tag'>UPGRADE / 改良 (条件を満たすと出現)</div><div id='ups'></div></div>
+</section>
+<section id='t-log'>
+<div class='panel'><div class='tag'>DEPTH LOG / 到達記録</div><div id='lms'></div></div>
+<div class='panel'><div class='tag'>ACHIEVEMENT / 実績 (1個ごとに全体+2%)</div><div id='achs'></div></div>
+<div class='panel'><div class='tag'>STATS</div><div id='stats' class='sub' style='line-height:1.7'></div></div>
+</section>
+<section id='t-sys'>
 <div class='panel'>
 <div class='tag'>転生 / REBIRTH</div>
-<div class='sub' id='psub' style='margin:6px 0 8px'></div>
+<div class='sub' id='psub' style='margin:6px 0 8px;line-height:1.6'></div>
 <button class='buy' id='pbtn' style='width:100%'>転生する</button>
 </div>
 <div class='panel'>
@@ -68,53 +106,112 @@ button.buy:disabled{background:#2a2a2d;color:#666}
 <div class='pwbtn'><button id='copy'>コピー</button><button id='load'>読み込む</button></div>
 <div id='msg'></div>
 </div>
+</section>
 </div>
 <script>
 const $=id=>document.getElementById(id);
-function fmt(n){if(n<1e4)return (Math.round(n*10)/10).toLocaleString('ja-JP');const u=['','万','億','兆','京','垓','秭','穣','溝','澗','正','載','極','恒河沙','阿僧祇','那由他','不可思議','無量大数'];let i=0;while(n>=1e4&&i<u.length-1){n/=1e4;i++}if(n>=1e4)return n.toExponential(2);return (n<100?n.toFixed(2):n.toFixed(1))+u[i]}
-const LAYERS=[[0,'表土','TOPSOIL'],[50,'粘土層','CLAY'],[300,'岩盤','BEDROCK'],[1500,'鉱脈','VEIN'],[8000,'熱層','MAGMA'],[50000,'水晶洞','CRYSTAL'],[500000,'地核','CORE'],[1e7,'異界','ABYSS'],[1e9,'星核','STELLAR'],[1e12,'理の底','NULL']];
-const MINERS=[['小さな掘り手','HAND-UNIT',15,0.5],['ドリル','DRILL',120,4],['掘削ロボ','ROBO',1100,30],['地底ワーム','WORM',12000,260],['重力ドリル','GRAVITY',140000,2400],['時空掘削機','CHRONO',1.7e6,22000]];
-function newState(){return{d:0,m:0,h:0,c:[0,0,0,0,0,0],core:0,t:0}}
+function fmt(n){if(!isFinite(n))return 'MAX';if(n<1e4)return (Math.round(n*10)/10).toLocaleString('ja-JP');if(n>=1e72)return n.toExponential(2);const u=['','万','億','兆','京','垓','秭','穣','溝','澗','正','載','極','恒河沙','阿僧祇','那由他','不可思議','無量大数'];let i=0;while(n>=1e4&&i<u.length-1){n/=1e4;i++}return (n<100?n.toFixed(2):n.toFixed(1))+u[i]}
+function fmtT(s){if(!isFinite(s))return '--';if(s<60)return Math.ceil(s)+'秒';if(s<3600)return Math.ceil(s/60)+'分';if(s<86400)return (s/3600).toFixed(1)+'時間';if(s<3.15e7)return (s/86400).toFixed(1)+'日';return fmt(s/3.15e7)+'年'}
+const LAYERS=[[0,'表土','TOPSOIL'],[50,'粘土層','CLAY'],[300,'岩盤','BEDROCK'],[1500,'鉱脈','VEIN'],[8000,'熱層','MAGMA'],[35000,'地殻下層','CRUST'],[3e5,'マントル','MANTLE'],[2.9e6,'外核','OUTER CORE'],[5e6,'内核','INNER CORE'],[4e8,'星間','INTERSTELLAR'],[1e16,'銀河','GALACTIC'],[1e24,'理の底','NULL']];
+const LM=[[333,'東京タワーの高さ','最初の目盛り。人の作った高さを、下へ向かって超えていく。'],[8849,'エベレストの高さ','地上で最も高い場所を、逆さに掘り抜いた。'],[10900,'海溝の底','海の最深部。ここから先、光はない。'],[35000,'大陸地殻の底','岩の層が終わり、熱が始まる。'],[2.9e6,'マントルと核の境界','金属の海が、足元で脈打っている。'],[6.371e6,'地球の中心','惑星の底に着いた。それでも穴は終わらない。'],[3.844e8,'月までの距離','穴は星の外へ延びた。重力の向きは、もう関係ない。'],[1.496e11,'太陽までの距離','光でさえ八分かかる道を、掘って進む。'],[9.46e15,'1光年','建設者の痕跡が見え始める。'],[4e16,'最も近い恒星','珪素生物の都市が、壁の向こうに眠っている。'],[2.46e20,'銀河の中心','巨大な超構造体の、骨組みの一部に触れた。'],[2.4e22,'隣の銀河','層は途切れず、さらに下へ続く。'],[4.4e26,'観測可能な宇宙の端','数える意味はもうない。それでも掘る。'],[1e30,'ネットスフィアの底','端末の遺伝子が、誰かの問いを待っている。'],[1e40,'城の最下層','これ以降の記録は、存在しない。'],[1e60,'理の底','ここから先は、まだ誰も掘っていない。']];
+const MINERS=[['小さな掘り手','HAND-UNIT',15,0.5],['ドリル','DRILL',120,4],['掘削ロボ','ROBO',1100,30],['地底ワーム','WORM',12000,260],['重力ドリル','GRAVITY',1.4e5,2400],['時空掘削機','CHRONO',1.7e6,22000],['建設者','BUILDER',2.2e7,2e5],['珪素生物','SILICON',3e8,1.8e6],['セーフガード','SAFEGUARD',4.5e9,1.7e7],['ネット端末','NETSPHERE',7e10,1.6e8],['重力子放射線射出装置','G-BEAM',1.2e12,1.6e9],['都市超構造体','MEGASTRUCT',2e13,1.7e10]];
+const ACH=[['初掘り','taps>=1',()=>S.taps>=1],['百叩き','taps>=100',()=>S.taps>=100],['一万叩き','taps>=10000',()=>S.taps>=1e4],['10基稼働','units>=10',()=>units()>=10],['100基稼働','units>=100',()=>units()>=100],['1000m到達','best>=1000m',()=>S.best>=1e3],['地球の中心','best>=6.371e6m',()=>S.best>=6.371e6],['月まで','best>=3.844e8m',()=>S.best>=3.844e8],['初転生','rebirth>=1',()=>S.rb>=1],['転生10回','rebirth>=10',()=>S.rb>=10],['全種稼働','all units>0',()=>S.c.every(v=>v>0)],['改良10個','upgrades>=10',()=>upCount()>=10],['累計10億CR','total>=1e9',()=>S.tm>=1e9],['一日の作業','playtime>=24h',()=>S.pt>=86400],['銀河の中心','best>=2.46e20m',()=>S.best>=2.46e20],['ネットスフィアの底','best>=1e30m',()=>S.best>=1e30]];
+function newState(){return{d:0,m:0,h:0,c:[0,0,0,0,0,0,0,0,0,0,0,0],core:0,taps:0,best:0,rb:0,tm:0,pt:0,up:0,ach:0}}
 let S=newState();
-function mult(){return 1+S.core*0.25}
-function handPow(){return (1+S.h)*Math.pow(1.02,S.h)*mult()}
-function handCost(){return Math.floor(10*Math.pow(1.18,S.h))}
-function minerCost(i){return Math.floor(MINERS[i][2]*Math.pow(1.15,S.c[i]))}
-function rate(){let r=0;for(let i=0;i<MINERS.length;i++)r+=S.c[i]*MINERS[i][3];return r*mult()}
-function hardness(){return 1+Math.pow(S.d,0.35)/6}
-function valuePer(){return 1+Math.pow(S.d,0.5)/4}
-function dig(m){const g=m/hardness();S.d+=g;S.m+=g*valuePer();S.t+=g}
+function bitOn(v,k){return Math.floor(v/Math.pow(2,k))%2===1}
+function has(k){return bitOn(S.up,k)}
+function hasA(k){return bitOn(S.ach,k)}
+function units(){let n=0;for(let i=0;i<S.c.length;i++)n+=S.c[i];return n}
+function upCount(){let n=0;for(let k=0;k<36;k++)if(has(k))n++;return n}
+function achCount(){let n=0;for(let k=0;k<ACH.length;k++)if(hasA(k))n++;return n}
+function gm(){let g=0;for(let k=0;k<8;k++)if(has(24+k))g++;return Math.pow(1.5,g)*(1+0.02*achCount())*(1+0.1*S.core)}
+function um(i){return (has(2*i)?2:1)*(has(2*i+1)?3:1)}
+function hm(){let n=0;for(let k=0;k<4;k++)if(has(32+k))n++;return Math.pow(2,n)}
+function handPow(){return (1+S.h)*Math.pow(1.02,S.h)*hm()*gm()}
+function rate(){let r=0;for(let i=0;i<MINERS.length;i++)r+=S.c[i]*MINERS[i][3]*um(i);return r*gm()}
+function hardness(){return 1+Math.pow(S.d,0.62)/5}
+function valuePer(){return 1+Math.pow(S.d,0.3)/3}
+function speed(){return rate()/hardness()}
+function dig(p){const g=p/hardness();S.d+=g;const v=g*valuePer();S.m+=v;S.tm+=v;if(S.d>S.best)S.best=S.d}
 function layerIndex(){let k=0;LAYERS.forEach((l,i)=>{if(S.d>=l[0])k=i});return k}
-function sigil(){let t='<svg viewBox="0 0 200 200"><g class="sp1">';for(let i=0;i<48;i++){const a=i*Math.PI/24,l=i%4?3:8;t+='<line x1="'+(100+(94-l)*Math.cos(a)).toFixed(1)+'" y1="'+(100+(94-l)*Math.sin(a)).toFixed(1)+'" x2="'+(100+94*Math.cos(a)).toFixed(1)+'" y2="'+(100+94*Math.sin(a)).toFixed(1)+'" stroke="currentColor" stroke-width=".7"/>'}t+='<circle cx="100" cy="100" r="94" fill="none" stroke="currentColor" stroke-width=".8"/></g><g class="sp2"><circle cx="100" cy="100" r="74" fill="none" stroke="#ff4a1c" stroke-width=".8" stroke-dasharray="3 5"/>';let p='';for(let i=0;i<6;i++){const a=i*Math.PI/3-Math.PI/2;p+=(100+74*Math.cos(a)).toFixed(1)+','+(100+74*Math.sin(a)).toFixed(1)+' '}t+='<polygon points="'+p+'" fill="none" stroke="#ff4a1c" stroke-width=".8"/>';p='';for(let i=0;i<6;i++){const a=i*Math.PI/3+Math.PI/2;p+=(100+74*Math.cos(a)).toFixed(1)+','+(100+74*Math.sin(a)).toFixed(1)+' '}t+='<polygon points="'+p+'" fill="none" stroke="#ff4a1c" stroke-width=".8"/></g><circle cx="100" cy="100" r="56" fill="none" stroke="currentColor" stroke-width=".6" opacity=".5"/></svg>';return t}
+function lmIndex(){let k=0;while(k<LM.length&&S.best>=LM[k][0])k++;return k}
+function bulk(b,r,o,n){return Math.floor(b*Math.pow(r,o)*(Math.pow(r,n)-1)/(r-1))}
+let buyN=1;
+function plan(b,r,o){let n=buyN;if(buyN==='MAX'){const f=b*Math.pow(r,o);n=S.m<f?1:Math.max(1,Math.floor(Math.log(1+S.m*(r-1)/f)/Math.log(r)));while(n>1&&bulk(b,r,o,n)>S.m)n--}return{n:n,cost:bulk(b,r,o,n)}}
+const UPS=[];
+MINERS.forEach((m,i)=>{UPS.push({id:2*i,name:m[0]+' 効率',desc:'x2 (所持10基以上)',cost:m[2]*100,req:()=>S.c[i]>=10});UPS.push({id:2*i+1,name:m[0]+' 超効率',desc:'x3 (所持50基以上)',cost:m[2]*1e4,req:()=>S.c[i]>=50})});
+for(let k=0;k<8;k++)UPS.push({id:24+k,name:'SYSTEM OVERCLOCK '+(k+1),desc:'全ユニット x1.5',cost:2e3*Math.pow(30,k),req:()=>k===0||has(24+k-1)});
+[500,5e4,5e6,5e8].forEach((c,k)=>UPS.push({id:32+k,name:'ツルハシ改 '+(k+1),desc:'タップ掘削力 x2 (Lv'+[10,25,50,100][k]+'以上)',cost:c,req:()=>S.h>=[10,25,50,100][k]}));
+const LOG=[];
+function clock(){const t=Math.floor(S.pt),p=n=>String(n).padStart(2,'0');return p(Math.floor(t/3600))+':'+p(Math.floor(t/60)%60)+':'+p(t%60)}
+function log(t){LOG.push('['+clock()+'] '+t);if(LOG.length>80)LOG.shift()}
+let flashT=null;
+function flash(t){const f=$('flash');f.textContent=t;f.classList.add('show');clearTimeout(flashT);flashT=setTimeout(()=>f.classList.remove('show'),3200)}
+function sigil(){let t=`<svg viewBox='0 0 200 200'><g class='sp1'>`;for(let i=0;i<48;i++){const a=i*Math.PI/24,l=i%4?3:8;t+=`<line x1='${(100+(94-l)*Math.cos(a)).toFixed(1)}' y1='${(100+(94-l)*Math.sin(a)).toFixed(1)}' x2='${(100+94*Math.cos(a)).toFixed(1)}' y2='${(100+94*Math.sin(a)).toFixed(1)}' stroke='currentColor' stroke-width='.7'/>`}t+=`<circle cx='100' cy='100' r='94' fill='none' stroke='currentColor' stroke-width='.8'/></g><g class='sp2'><circle cx='100' cy='100' r='74' fill='none' stroke='#ff4a1c' stroke-width='.8' stroke-dasharray='3 5'/>`;for(let s=0;s<2;s++){let p='';for(let i=0;i<6;i++){const a=i*Math.PI/3+(s?Math.PI/2:-Math.PI/2);p+=(100+74*Math.cos(a)).toFixed(1)+','+(100+74*Math.sin(a)).toFixed(1)+' '}t+=`<polygon points='${p}' fill='none' stroke='#ff4a1c' stroke-width='.8'/>`}t+=`</g><circle cx='100' cy='100' r='56' fill='none' stroke='currentColor' stroke-width='.6' opacity='.5'/></svg>`;return t}
 $('pad').insertAdjacentHTML('afterbegin',sigil());
 function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e}
-function mkUnit(id,tag,fn){const d=el('div','unit');const l=el('div');l.appendChild(el('div','tag',tag));const n=el('div','nm');n.id='n'+id;const s=el('div','sub');s.id='s'+id;l.appendChild(n);l.appendChild(s);const b=el('button','buy');b.id='b'+id;b.onclick=fn;d.appendChild(l);d.appendChild(b);$('units').appendChild(d)}
-mkUnit('h','PICKAXE',()=>{const c=handCost();if(S.m>=c){S.m-=c;S.h++;draw()}});
-MINERS.forEach((m,i)=>mkUnit(i,'UNIT-0'+(i+1)+' / '+m[1],()=>{const c=minerCost(i);if(S.m>=c){S.m-=c;S.c[i]++;draw()}}));
+function mkUnit(id,tag,fn){const d=el('div','unit');d.id='u'+id;const l=el('div');l.appendChild(el('div','tag',tag));const n=el('div','nm');n.id='n'+id;const s=el('div','sub');s.id='s'+id;l.appendChild(n);l.appendChild(s);const b=el('button','buy');b.id='b'+id;b.onclick=fn;d.appendChild(l);d.appendChild(b);$('units').appendChild(d)}
+function buyHand(){const p=plan(10,1.18,S.h);if(S.m>=p.cost){S.m-=p.cost;S.h+=p.n;draw()}}
+function buyUnit(i){const p=plan(MINERS[i][2],1.15,S.c[i]);if(S.m>=p.cost){S.m-=p.cost;S.c[i]+=p.n;if(S.c[i]===p.n)log('UNIT ONLINE: '+MINERS[i][1]);draw()}}
+function buyUp(u){if(!has(u.id)&&u.req()&&S.m>=u.cost){S.m-=u.cost;S.up+=Math.pow(2,u.id);log('UPGRADE: '+u.name+' '+u.desc);draw()}}
+mkUnit('h','PICKAXE / 手動',buyHand);
+MINERS.forEach((m,i)=>mkUnit(i,'UNIT-'+String(i+1).padStart(2,'0')+' / '+m[1],()=>buyUnit(i)));
+let REC='',upSig='';
+function recommend(){const base=rate()+handPow()*5;let best='',bp=Infinity;const test=(key,cost,fn,undo)=>{fn();const g=rate()+handPow()*5-base;undo();if(g>0&&cost/g<bp){bp=cost/g;best=key}};
+test('h',bulk(10,1.18,S.h,1),()=>S.h++,()=>S.h--);
+for(let i=0;i<MINERS.length;i++)test('u'+i,bulk(MINERS[i][2],1.15,S.c[i],1),()=>S.c[i]++,()=>S.c[i]--);
+UPS.forEach(u=>{if(!has(u.id)&&u.req())test('x'+u.id,u.cost,()=>{S.up+=Math.pow(2,u.id)},()=>{S.up-=Math.pow(2,u.id)})});
+return best}
+function recName(k){if(k==='h')return 'PICKAXE';if(k[0]==='u')return MINERS[+k.slice(1)][1];const u=UPS.find(x=>x.id===+k.slice(1));return u?u.name:''}
+function buildUps(){const box=$('ups');const list=UPS.filter(u=>!has(u.id)&&u.req()).sort((a,b)=>a.cost-b.cost).slice(0,8);const sig=list.map(u=>u.id).join(',');if(sig===upSig)return;upSig=sig;box.innerHTML='';if(!list.length){box.appendChild(el('div','sub','現在買える改良はなし。ユニットを増やすと出現する。'));return}list.forEach(u=>{const d=el('div','unit');d.id='ux'+u.id;const l=el('div');l.appendChild(el('div','nm',u.name));l.appendChild(el('div','sub',u.desc));const b=el('button','buy','CR '+fmt(u.cost));b.id='bx'+u.id;b.onclick=()=>buyUp(u);d.appendChild(l);d.appendChild(b);box.appendChild(d)})}
+function nextLm(){const k=lmIndex();return k<LM.length?LM[k]:null}
 function draw(){
  const li=layerIndex(),L=LAYERS[li];
  $('depth').textContent=fmt(S.d);
- $('strata').textContent='STRATA '+String(li+1).padStart(2,'0')+' / '+L[1]+' '+L[2]+(S.core?'  CORE x'+mult().toFixed(2):'');
+ $('strata').textContent='STRATA '+String(li+1).padStart(2,'0')+' / '+L[1]+' '+L[2];
  $('money').textContent='CR '+fmt(S.m);
- $('rate').textContent=fmt(rate())+' m/s  HARD '+fmt(hardness());
- $('nh').textContent='ツルハシ強化 Lv.'+S.h;
- $('sh').textContent='1タップ '+fmt(handPow())+' の掘削力';
- const bh=$('bh');bh.textContent='CR '+fmt(handCost());bh.disabled=S.m<handCost();
- MINERS.forEach((m,i)=>{$('n'+i).textContent=m[0]+' x'+S.c[i];$('s'+i).textContent='+'+fmt(m[3]*mult())+' m/s';const b=$('b'+i),c=minerCost(i);b.textContent='CR '+fmt(c);b.disabled=S.m<c});
- const gain=Math.floor(S.d/1000);
- $('psub').textContent='1000m以上で解放。獲得コア '+gain+' (所持 '+S.core+')。全て初期化、掘削力+25%/コア';
+ $('speed').textContent='自動 '+fmt(speed())+' m/s';
+ const n=nextLm();
+ if(n){const k=lmIndex(),prev=k>0?LM[k-1][0]:0;const f=(Math.log10(1+S.best)-Math.log10(1+prev))/(Math.log10(1+n[0])-Math.log10(1+prev));$('gname').textContent=n[1]+' ('+fmt(n[0])+' m)';$('gfill').style.width=Math.max(0,Math.min(100,f*100)).toFixed(1)+'%';const rem=n[0]-S.d;$('grem').textContent='残り '+fmt(Math.max(0,rem))+' m';$('geta').textContent='到達予想 '+(speed()>0?fmtT(rem/speed()):'--')}
+ else{$('gname').textContent='全目標到達。ここから先は未知の領域。';$('gfill').style.width='100%';$('grem').textContent='';$('geta').textContent=''}
+ const hp=plan(10,1.18,S.h);
+ $('nh').textContent='ツルハシ Lv.'+S.h+(buyN===1?'':' (+'+hp.n+')');
+ $('sh').textContent='1タップ '+fmt(handPow())+' / 硬さ '+fmt(hardness());
+ const bh=$('bh');bh.textContent='CR '+fmt(hp.cost);bh.disabled=S.m<hp.cost;
+ MINERS.forEach((m,i)=>{const p=plan(m[2],1.15,S.c[i]);$('n'+i).textContent=m[0]+' x'+S.c[i]+(buyN===1?'':' (+'+p.n+')');$('s'+i).textContent='+'+fmt(m[3]*um(i)*gm())+' /s 1基あたり';const b=$('b'+i);b.textContent='CR '+fmt(p.cost);b.disabled=S.m<p.cost});
+ UPS.forEach(u=>{const b=$('bx'+u.id);if(b)b.disabled=S.m<u.cost});
+ const gain=Math.floor(Math.pow(S.d/1000,0.5));
+ $('psub').textContent='1000m以上で解放。獲得コア '+gain+' (所持 '+S.core+' / 全体+'+(S.core*10)+'%)。転生回数 '+S.rb+'。ユニット・改良・深度が初期化される。記録と実績は残る。';
  $('pbtn').disabled=gain<1;
  if(document.activeElement!==$('pw'))$('pw').value=encode();
 }
-$('pbtn').onclick=()=>{const g=Math.floor(S.d/1000);if(g<1)return;if(!confirm('転生します。コアを'+g+'個獲得し、他は初期化されます。'))return;const core=S.core+g,t=S.t;S=newState();S.core=core;S.t=t;draw();msg('転生した。')};
+function drawSlow(){
+ REC=recommend();
+ const rn=REC?recName(REC):'';
+ $('hint').textContent=rn?('★ 推奨: '+rn+' を購入'):'';
+ const ids=['uh'].concat(MINERS.map((m,i)=>'u'+i)).concat(UPS.map(u=>'ux'+u.id));
+ ids.forEach(id=>{const e=$(id);if(e)e.classList.remove('rec')});
+ if(REC){const e=REC==='h'?$('uh'):REC[0]==='u'?$('u'+REC.slice(1)):$('ux'+REC.slice(1));if(e)e.classList.add('rec')}
+ buildUps();
+ $('term').textContent=LOG.slice(-8).map(s=>'> '+s).join(String.fromCharCode(10));
+ if(curTab==='log'){
+  $('lms').innerHTML='';LM.forEach((l,i)=>{const d=el('div','lm'+(S.best>=l[0]?'':' off'));d.textContent=S.best>=l[0]?l[1]+' ('+fmt(l[0])+' m) - '+l[2]:'??? ('+fmt(l[0])+' m)';$('lms').appendChild(d)});
+  $('achs').innerHTML='';ACH.forEach((a,i)=>{const d=el('div','lm'+(hasA(i)?'':' off'));d.textContent=(hasA(i)?'[済] ':'[ ] ')+a[0]+' : '+a[1];$('achs').appendChild(d)});
+  $('stats').textContent='最深到達 '+fmt(S.best)+' m / 累計CR '+fmt(S.tm)+' / タップ '+S.taps.toLocaleString('ja-JP')+' 回 / 稼働 '+clock()+' / 実績 '+achCount()+'/'+ACH.length;
+ }
+}
+let curTab='dig';
+document.querySelectorAll('#tabs button').forEach(b=>{b.onclick=()=>{curTab=b.dataset.t;document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id==='t-'+curTab));drawSlow()}});
+document.querySelectorAll('.amt').forEach(b=>{b.onclick=()=>{buyN=b.dataset.n==='MAX'?'MAX':+b.dataset.n;document.querySelectorAll('.amt').forEach(x=>x.classList.toggle('act',x===b));draw()}});
+$('pbtn').onclick=()=>{const g=Math.floor(Math.pow(S.d/1000,0.5));if(g<1)return;if(!confirm('転生します。コアを'+g+'個獲得。ユニット・改良・深度は初期化されます。'))return;const keep={core:S.core+g,taps:S.taps,best:S.best,rb:S.rb+1,tm:S.tm,pt:S.pt,ach:S.ach};S=newState();Object.assign(S,keep);log('REBIRTH #'+S.rb+' : CORE +'+g);flash('REBIRTH #'+S.rb);draw();drawSlow()};
 function chk(s){let h=7;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))%46656;return h.toString(36).padStart(3,'0')}
-function encode(){const a=[Math.round(S.d*100)/100,Math.floor(S.m),S.h,...S.c,S.core,Math.round(S.t)];const b=btoa(JSON.stringify(a)).split('+').join('-').split('/').join('_').split('=').join('');const p=b+chk(b);const g=[];for(let i=0;i<p.length;i+=5)g.push(p.slice(i,i+5));return 'KD1-'+g.join(' ')}
-function decode(str){str=str.trim();if(str.indexOf('KD1-')!==0)throw 0;const p=[...str.slice(4)].filter(c=>c.trim()).join('');const b=p.slice(0,-3);if(chk(b)!==p.slice(-3))throw 0;let x=b.split('-').join('+').split('_').join('/');while(x.length%4)x+='=';const a=JSON.parse(atob(x));if(!Array.isArray(a)||a.length!==11||a.some(v=>typeof v!=='number'||!isFinite(v)||v<0))throw 0;return{d:a[0],m:a[1],h:a[2],c:a.slice(3,9),core:a[9],t:a[10]}}
+function encode(){const a=[Math.round(S.d*100)/100,Math.floor(S.m),S.h,...S.c,S.core,S.taps,S.best,S.rb,Math.floor(S.tm),Math.floor(S.pt),S.up,S.ach];const b=btoa(JSON.stringify(a)).split('+').join('-').split('/').join('_').split('=').join('');const p=b+chk(b);const g=[];for(let i=0;i<p.length;i+=5)g.push(p.slice(i,i+5));return 'KD2-'+g.join(' ')}
+function decode(str){str=str.trim();const v=str.slice(0,4);if(v!=='KD2-'&&v!=='KD1-')throw 0;const p=[...str.slice(4)].filter(c=>c.trim()).join('');const b=p.slice(0,-3);if(chk(b)!==p.slice(-3))throw 0;let x=b.split('-').join('+').split('_').join('/');while(x.length%4)x+='=';const a=JSON.parse(atob(x));if(!Array.isArray(a)||a.some(q=>typeof q!=='number'||!isFinite(q)||q<0))throw 0;const s=newState();if(v==='KD1-'){if(a.length!==11)throw 0;s.d=a[0];s.m=a[1];s.h=a[2];for(let i=0;i<6;i++)s.c[i]=a[3+i];s.core=a[9];s.best=a[0]}else{if(a.length!==23)throw 0;s.d=a[0];s.m=a[1];s.h=a[2];for(let i=0;i<12;i++)s.c[i]=a[3+i];s.core=a[15];s.taps=a[16];s.best=a[17];s.rb=a[18];s.tm=a[19];s.pt=a[20];s.up=a[21];s.ach=a[22]}return s}
 function msg(t){const m=$('msg');m.textContent=t;setTimeout(()=>{if(m.textContent===t)m.textContent=''},3500)}
-$('copy').onclick=()=>{const el=$('pw');el.select();el.setSelectionRange(0,99999);(navigator.clipboard?navigator.clipboard.writeText(el.value):Promise.reject()).then(()=>msg('コピーした。'),()=>{document.execCommand('copy');msg('コピーした。')})};
-$('load').onclick=()=>{const s=prompt('パスワードを貼り付けて');if(!s)return;try{S=decode(s);draw();msg('読み込み成功。')}catch(e){msg('パスワードが正しくない。')}};
-let down=false,lock=false,rep=0,pulse=0;
-function digOnce(){dig(handPow());pulse=1}
+$('copy').onclick=()=>{const e=$('pw');e.select();e.setSelectionRange(0,99999);(navigator.clipboard?navigator.clipboard.writeText(e.value):Promise.reject()).then(()=>msg('コピーした。'),()=>{document.execCommand('copy');msg('コピーした。')})};
+$('load').onclick=()=>{const s=prompt('パスワードを貼り付けて');if(!s)return;try{S=decode(s);lmSeen=lmIndex();upSig='';log('LOAD OK');draw();drawSlow();msg('読み込み成功。')}catch(e){msg('パスワードが正しくない。')}};
+let down=false,lock=false,rep=0,pulse=0,lmSeen=0,scroll=0;
+function digOnce(){dig(handPow());S.taps++;pulse=1}
 const pad=$('pad');
 pad.addEventListener('pointerdown',e=>{e.preventDefault();try{pad.setPointerCapture(e.pointerId)}catch(x){}down=true;pad.classList.add('on');digOnce();rep=-0.25});
 function release(){down=false;pad.classList.remove('on')}
@@ -131,34 +228,38 @@ const WGSL=`struct U{rx:f32,ry:f32,t:f32,d:f32,p:f32,a:f32,b:f32,c:f32};
  var p=array<vec2f,3>(vec2f(-1.0,-1.0),vec2f(3.0,-1.0),vec2f(-1.0,3.0));
  return vec4f(p[i],0.0,1.0);}
 fn hash(p:vec2f)->f32{return fract(sin(dot(p,vec2f(127.1,311.7)))*43758.5453);}
-fn noise(p:vec2f)->f32{let i=floor(p);let f=fract(p);let w=f*f*(3.0-2.0*f);
- return mix(mix(hash(i),hash(i+vec2f(1.0,0.0)),w.x),mix(hash(i+vec2f(0.0,1.0)),hash(i+vec2f(1.0,1.0)),w.x),w.y);}
-fn fbm(p:vec2f)->f32{var v=0.0;var a=0.5;var q=p;for(var k=0;k<5;k++){v+=a*noise(q);q=q*2.03+vec2f(1.7,9.2);a*=0.5;}return v;}
 fn ring(r:f32,R:f32,w:f32)->f32{return 1.0-smoothstep(0.0,w,abs(r-R));}
 @fragment fn fs(@builtin(position) pos:vec4f)->@location(0) vec4f{
  let res=vec2f(u.rx,u.ry);
- let uv=(pos.xy-0.5*res)/min(res.x,res.y);
- let r=length(uv);
- let ang=atan2(uv.y,uv.x);
- let sc=u.d*0.35+u.t*0.02;
- let st=fbm(vec2f(uv.x*2.5,uv.y*2.5+sc));
- let hatch=smoothstep(0.42,0.5,abs(fract((uv.y+uv.x*0.35)*70.0+sc*20.0)-0.5));
- var col=vec3f(0.03,0.03,0.035)+vec3f(0.06)*st*(0.5+0.5*hatch);
- let acc=mix(vec3f(1.0,0.29,0.1),vec3f(0.8,0.9,1.0),clamp(u.a/9.0,0.0,1.0));
- let gx=abs(fract(uv.x*10.0)-0.5);
- let gy=abs(fract(uv.y*10.0)-0.5);
- col+=vec3f(0.05)*smoothstep(0.47,0.5,max(gx,gy));
- let rot=u.t*0.06;
- let seg=abs(fract((ang+rot)*12.0/6.2831853)-0.5);
- let ticks=smoothstep(0.46,0.5,seg)*step(0.31,r)*step(r,0.35);
- let seg2=abs(fract((ang-rot*1.7)*6.0/6.2831853)-0.5);
- let spokes=smoothstep(0.49,0.5,seg2)*step(0.36,r)*step(r,0.52);
- let rings=ring(r,0.28,0.004)+ring(r,0.36,0.003)+ring(r,0.52,0.004)+0.6*ring(r,0.55,0.002);
- let pr=0.2+(1.0-u.p)*0.5;
- let pl=u.p*ring(r,pr,0.012);
- col+=acc*(0.35*(rings+ticks+spokes)+0.9*pl);
- let vig=1.0-smoothstep(0.3,1.1,r*1.2);
- return vec4f(col*vig,1.0);}`;
+ let q=(pos.xy-0.5*res)/min(res.x,res.y);
+ let ca=cos(u.t*0.03);let sa=sin(u.t*0.03);
+ let p=vec2f(ca*q.x-sa*q.y,sa*q.x+ca*q.y);
+ let a=abs(p.x);let b=abs(p.y);
+ var wallU:f32;var wid:f32;
+ if(a>b){wallU=p.y/max(a,0.0001);wid=select(0.0,1.0,p.x>0.0);}else{wallU=p.x/max(b,0.0001);wid=select(2.0,3.0,p.y>0.0);}
+ let m=max(max(a,b),0.0001);
+ let z=0.22/m+u.d;
+ let cu=wallU*4.0;let cz=z*2.0;
+ let fx=min(fract(cu),1.0-fract(cu));
+ let fz=min(fract(cz),1.0-fract(cz));
+ let h=hash(vec2f(floor(cu)+wid*13.0,floor(cz)));
+ let acc=mix(vec3f(1.0,0.29,0.1),vec3f(0.8,0.9,1.0),clamp(u.a/11.0,0.0,1.0));
+ var col=vec3f(0.05,0.055,0.065)*(0.6+0.8*h);
+ let beam=1.0-smoothstep(0.0,0.06,min(fx,fz));
+ col+=vec3f(0.16,0.17,0.19)*beam;
+ let big=step(0.88,fract(z*0.125));
+ col+=vec3f(0.05,0.05,0.06)*big;
+ let win=step(0.84,h)*step(0.14,fx)*step(0.2,fz);
+ col+=acc*win*0.5*(0.6+0.4*sin(u.t*2.0+h*40.0));
+ col+=vec3f(1.0,0.1,0.05)*step(0.985,h)*step(0.1,fx)*step(0.1,fz)*0.7;
+ let fog=smoothstep(0.02,0.22,m);
+ col=col*fog+acc*0.10*exp(-m*7.0);
+ let pr=0.1+(1.0-u.p)*0.6;
+ col+=acc*u.p*ring(length(q),pr,0.012)*0.8;
+ col=col*(1.0-smoothstep(0.5,1.3,length(q)));
+ let dn=fract(52.9829189*fract(dot(floor(pos.xy),vec2f(0.06711056,0.00583715))));
+ col=floor(col*6.0+dn)/6.0;
+ return vec4f(col,1.0);}`;
 let gpu=null;
 async function initGPU(){
  try{
@@ -172,23 +273,32 @@ async function initGPU(){
  const pipe=dev.createRenderPipeline({layout:'auto',vertex:{module:mod,entryPoint:'vs'},fragment:{module:mod,entryPoint:'fs',targets:[{format:fmtx}]},primitive:{topology:'triangle-list'}});
  const ub=dev.createBuffer({size:32,usage:GPUBufferUsage.UNIFORM|GPUBufferUsage.COPY_DST});
  const bg=dev.createBindGroup({layout:pipe.getBindGroupLayout(0),entries:[{binding:0,resource:{buffer:ub}}]});
- const size=()=>{const s=0.7*Math.min(window.devicePixelRatio||1,2);cv.width=Math.max(2,Math.floor(innerWidth*s));cv.height=Math.max(2,Math.floor(innerHeight*s))};
+ const size=()=>{cv.width=Math.max(2,Math.floor(innerWidth*0.4));cv.height=Math.max(2,Math.floor(innerHeight*0.4))};
  size();addEventListener('resize',size);
  dev.lost.then(()=>{gpu=null;document.body.classList.add('nogpu');$('chip').textContent='GPU:CSS'});
  gpu=(t,d,p,a)=>{dev.queue.writeBuffer(ub,0,new Float32Array([cv.width,cv.height,t,d,p,a,0,0]));const enc=dev.createCommandEncoder();const pass=enc.beginRenderPass({colorAttachments:[{view:ctx.getCurrentTexture().createView(),clearValue:{r:0,g:0,b:0,a:1},loadOp:'clear',storeOp:'store'}]});pass.setPipeline(pipe);pass.setBindGroup(0,bg);pass.draw(3);pass.end();dev.queue.submit([enc.finish()])};
  $('chip').textContent='GPU:WEBGPU';
  }catch(e){gpu=null;document.body.classList.add('nogpu');$('chip').textContent='GPU:CSS'}
 }
-let last=performance.now(),uiT=0;
+let last=0,uiT=0,slowT=0,achT=0;
 function tick(now){
  const dt=Math.min((now-last)/1000,5);last=now;
+ S.pt+=dt;
  const r=rate();if(r>0)dig(r*dt);
  if(down||lock){rep+=dt;while(rep>=0.1){rep-=0.1;digOnce()}}
  pulse=Math.max(0,pulse-dt*2.5);
+ scroll+=dt*(0.25+Math.min(2.5,Math.log10(1+speed())*0.25)+pulse*0.8);
+ const k=lmIndex();
+ if(k>lmSeen){for(let j=lmSeen;j<k;j++){log('REACHED: '+LM[j][1]+' - '+LM[j][2]);flash('到達: '+LM[j][1])}lmSeen=k}
+ achT+=dt;if(achT>1){achT=0;ACH.forEach((a,i)=>{if(!hasA(i)&&a[2]()){S.ach+=Math.pow(2,i);log('ACHIEVEMENT: '+a[0]);flash('実績: '+a[0])}})}
  uiT+=dt;if(uiT>0.12){uiT=0;draw()}
- if(gpu){try{gpu(now/1000,Math.log(1+S.d)*3,pulse,layerIndex())}catch(e){gpu=null;document.body.classList.add('nogpu');$('chip').textContent='GPU:CSS'}}
+ slowT+=dt;if(slowT>0.5){slowT=0;drawSlow()}
+ if(gpu){try{gpu(now/1000,scroll,pulse,layerIndex())}catch(e){gpu=null;document.body.classList.add('nogpu');$('chip').textContent='GPU:CSS'}}
  requestAnimationFrame(tick);
 }
-draw();
+log('BOOT: MUGEN-HOLE v3');
+log('岩盤の円をタップして掘削開始。長押しで連打。');
+log('CRで「強化」タブのユニットを買うと、自動で掘り進む。');
+draw();drawSlow();
 initGPU().then(()=>{last=performance.now();requestAnimationFrame(tick)});
 </script></body></html>
